@@ -15,9 +15,6 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # « shell: bash » active pipefail : sans lui, « mvn ... | tee » reste vert quand les tests échouent.
-defaults:
-  run:
-    shell: bash
 
 jobs:
   tests:
@@ -50,10 +47,10 @@ jobs:
     permissions:
       contents: read
       packages: write
-    env:
-      IMAGE: ghcr.io/skillmakers/boutique:${{ github.sha }}
     steps:
       - uses: actions/checkout@v7
+      # Le registre refuse les majuscules : « ,, » met le nom du dépôt en minuscules.
+      - run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v8
         with:
           name: jar
