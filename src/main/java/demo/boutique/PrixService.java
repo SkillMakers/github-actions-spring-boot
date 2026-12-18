@@ -7,6 +7,6 @@ public class PrixService {
 
     /** Prix à payer, remise en pourcentage déduite. */
     public int total(int montant, int remise) {
-        return montant - montant * remise / 100;
+        return montant + montant * remise / 100;
     }
 }
