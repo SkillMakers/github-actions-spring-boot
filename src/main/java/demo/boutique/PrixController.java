@@ -1,6 +1,7 @@
 package demo.boutique;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -15,7 +16,7 @@ class PrixController {
     }
 
     @GetMapping("/total")
-    int total(int montant, int remise) {
+    int total(@RequestParam int montant, @RequestParam int remise) {
         return prix.total(montant, remise);
     }
 

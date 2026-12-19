@@ -9,9 +9,10 @@ on:
 permissions:
   contents: read
 
-# Un nouveau push sur la même branche annule le pipeline précédent (jamais sur main).
+# Un nouveau push sur une branche annule le pipeline précédent.
+# Sur main, chaque commit a son propre groupe : sinon GitHub annulerait celui qui attend.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # « shell: bash » active pipefail : sans lui, « mvn ... | tee » reste vert quand les tests échouent.
@@ -58,7 +59,8 @@ jobs:
         with:
           name: jar
           path: target
-      - uses: docker/login-action@v4
+      # Action d'un autre éditeur : fixée par son commit, car une étiquette de version peut être déplacée.
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
